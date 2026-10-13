@@ -1,0 +1,58 @@
+{
+  "name": "@bgub/fig-charts",
+  "version": "0.1.0",
+  "description": "Native Fig adapter for TanStack Charts",
+  "homepage": "https://github.com/bgub/fig-integrations/tree/main/packages/fig-charts",
+  "bugs": {
+    "url": "https://github.com/bgub/fig-integrations/issues"
+  },
+  "license": "MIT",
+  "author": "Ben Gubler",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bgub/fig-integrations.git",
+    "directory": "packages/fig-charts"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./chart": {
+      "types": "./dist/chart.d.ts",
+      "import": "./dist/chart.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:development": "NODE_OPTIONS=--conditions=fig-development vitest run"
+  },
+  "dependencies": {
+    "@tanstack/charts": "catalog:"
+  },
+  "devDependencies": {
+    "@bgub/fig": "catalog:",
+    "@bgub/fig-dom": "catalog:",
+    "@bgub/fig-server": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@bgub/fig": "^2.0.0",
+    "@bgub/fig-dom": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

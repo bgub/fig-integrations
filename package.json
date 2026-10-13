@@ -1,0 +1,30 @@
+{
+  "name": "fig-integrations",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "turbo build",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test test:development",
+    "lint": "oxlint --deny-warnings .",
+    "lint:fix": "oxlint --fix .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck",
+    "verify": "pnpm check && pnpm build && pnpm test && pnpm test:package",
+    "pack": "pnpm build && node scripts/pack.mjs",
+    "test:package": "node scripts/verify-packages.mjs",
+    "tegami": "node scripts/tegami.mts"
+  },
+  "devDependencies": {
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "tegami": "1.5.0",
+    "turbo": "catalog:",
+    "typescript": "catalog:"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "packageManager": "pnpm@10.17.1"
+}

@@ -1,0 +1,55 @@
+{
+  "name": "@bgub/fig-virtual",
+  "version": "0.1.0",
+  "description": "Native Fig adapter for TanStack Virtual Core",
+  "homepage": "https://github.com/bgub/fig-integrations/tree/main/packages/fig-virtual",
+  "bugs": {
+    "url": "https://github.com/bgub/fig-integrations/issues"
+  },
+  "license": "MIT",
+  "author": "Ben Gubler",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bgub/fig-integrations.git",
+    "directory": "packages/fig-virtual"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "import": "./dist/element.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "test:development": "node --conditions=fig-development --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@tanstack/virtual-core": "catalog:"
+  },
+  "devDependencies": {
+    "@bgub/fig": "catalog:",
+    "@bgub/fig-dom": "catalog:",
+    "happy-dom": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@bgub/fig": "^2.0.0",
+    "@bgub/fig-dom": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

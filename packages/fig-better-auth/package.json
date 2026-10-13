@@ -1,0 +1,71 @@
+{
+  "name": "@bgub/fig-better-auth",
+  "version": "0.1.0",
+  "description": "Native Fig session and token integration for Better Auth",
+  "keywords": [
+    "better-auth",
+    "fig",
+    "typescript"
+  ],
+  "homepage": "https://github.com/bgub/fig-integrations/tree/main/packages/fig-better-auth",
+  "bugs": {
+    "url": "https://github.com/bgub/fig-integrations/issues"
+  },
+  "license": "MIT",
+  "author": "Ben Gubler",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bgub/fig-integrations.git",
+    "directory": "packages/fig-better-auth"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js"
+    },
+    "./convex": {
+      "types": "./dist/convex.d.ts",
+      "import": "./dist/convex.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    },
+    "./development-oauth": {
+      "types": "./dist/development-oauth.d.ts",
+      "import": "./dist/development-oauth.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "test:development": "node --conditions=fig-development --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@bgub/fig": "catalog:",
+    "@convex-dev/better-auth": "catalog:",
+    "better-auth": "catalog:",
+    "convex": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@bgub/fig": "^2.0.0",
+    "@convex-dev/better-auth": "0.12.5",
+    "better-auth": ">=1.6.30 <1.7.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

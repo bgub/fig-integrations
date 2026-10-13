@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/_generated/**",
+    "**/generatedSchema.ts",
+    "**/routeTree.gen.ts",
+    "**/.output/**",
+    "**/.vercel/**",
+    "**/.turbo/**",
+    "**/.nitro/**",
+    "**/.tanstack/**",
+    "pnpm-lock.yaml",
+    "apps/os-web/public/learn/note/countries/countries.topo.json",
+    "**/AGENTS.md",
+    "**/CLAUDE.md",
+    "apps/vehicle/public/models/sonata/model.json",
+    "apps/vehicle/public/motion/*.json",
+    "apps/vehicle/src/features/chassis/model-meta.json"
+  ]
+}
