@@ -15,6 +15,8 @@ core:packages:
     updated: false
   - id: npm:@bgub/fig-virtual
     updated: false
+npm:mark-latest:
+  - id: npm:@bgub/convex-mcp
 npm:packages:
   - id: npm:@bgub/fig-better-auth
   - id: npm:@bgub/fig-charts
