@@ -8,11 +8,11 @@ catalog:
   "@bgub/fig": 2.0.0
   "@bgub/fig-dom": 2.0.0
   "@bgub/fig-server": 2.0.0
-  "@convex-dev/better-auth": 0.12.5
+  "@convex-dev/better-auth": 0.13.0
   "@tanstack/charts": 0.18.0
   "@tanstack/virtual-core": 3.17.8
-  better-auth: 1.6.33
-  convex: 1.46.0
+  better-auth: 1.7.18
+  convex: 1.49.0
   happy-dom: 20.14.5
   typescript: 7.0.2
   vitest: 5.0.3

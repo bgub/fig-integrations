@@ -62,8 +62,8 @@
   },
   "peerDependencies": {
     "@bgub/fig": "^2.0.0",
-    "@convex-dev/better-auth": "0.12.5",
-    "better-auth": ">=1.6.30 <1.7.0"
+    "@convex-dev/better-auth": "~0.13.0",
+    "better-auth": ">=1.7.18 <1.8.0"
   },
   "engines": {
     "node": ">=22.12.0"

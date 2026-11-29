@@ -27,18 +27,34 @@ compressed proxy responses. Live signed-in deployment checks remain a release ga
 
 Build before consuming with `pnpm --filter @bgub/fig-better-auth build`.
 
-Compatibility was audited against Better Auth 1.6.33, the Convex Better Auth
-component 0.12.5, and Convex 1.46.0. The vanilla client's `useSession` remains a
+Compatibility was audited against Better Auth 1.7.18, the Convex Better Auth
+component 0.13.0, and Convex 1.49.0. The vanilla client's `useSession` remains a
 store. The upstream token helper still returns `{ token, isFresh }`; `basePath`,
 `cookiePrefix`, and JWT expiration tolerance pass through unchanged. A custom
 token `basePath` does not change this package's `/api/auth/*` proxy route.
 
-`callWithToken` deliberately retains the upstream 0.12.5 retry contract:
+`callWithToken` deliberately retains the upstream retry contract (unchanged
+from 0.12.5 through 0.13.0):
 `jwtCache.isAuthError(error) === true` **prevents** retry, despite its name. Only
 failures with a cached token and a false predicate result are retried, once with
 a fresh token. Fresh-token failures and disabled caching never retry. Callers
 must account for possible repeated operations when enabling this cache. See the
-[versioned upstream adapter](https://github.com/get-convex/better-auth/blob/v0.12.5/src/react-start/index.ts).
+[versioned upstream adapter](https://github.com/get-convex/better-auth/blob/v0.13.0/src/react-start/index.ts).
+
+With Convex Better Auth 0.13, the component rewrites each request to an origin
+listed exactly in `trustedOrigins` (otherwise `CONVEX_SITE_URL`) and strips the
+`x-better-auth-forwarded-*` headers before your handler runs. Apps that serve
+several development origins must therefore trust the request's own development
+origin, for example:
+
+```ts
+trustedOrigins: (request) => {
+  const origin = request && developmentRequestOrigin(request, siteUrl);
+  return [siteUrl, ...(origin ? [origin] : [])];
+},
+```
+
+`developmentRequestOrigin` then reads the normalized request URL.
 
 For coordinated app upgrades, follow the official
 [0.11 guide](https://labs.convex.dev/better-auth/migrations/migrate-to-0-11) and

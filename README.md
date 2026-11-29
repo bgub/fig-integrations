@@ -14,7 +14,7 @@ Import individual subpaths such as `@bgub/fig-convex/app` or `@bgub/fig-charts/c
 ## Installation
 
 ```sh
-pnpm add @bgub/fig@^2.0.0 @bgub/fig-dom@^2.0.0 convex@1.46.0 better-auth@1.6.33 @convex-dev/better-auth@0.12.5 @bgub/fig-convex@0.1.0 @bgub/fig-better-auth@0.1.0
+pnpm add @bgub/fig@^2.0.0 @bgub/fig-dom@^2.0.0 convex@1.49.0 better-auth@1.7.18 @convex-dev/better-auth@0.13.0 @bgub/fig-convex@0.2.0 @bgub/fig-better-auth@0.2.0
 pnpm add @bgub/fig-virtual@0.1.0 @bgub/fig-charts@0.1.0
 ```
 
@@ -35,7 +35,7 @@ Verification builds and typechecks every package, runs interaction tests against
 
 ## Compatibility
 
-Fig and Fig DOM 2.x are required. Convex adapters are tested with Convex 1.45.0 / Better Auth 1.6.30 and Convex 1.46.0 / Better Auth 1.6.33. The Convex Better Auth component is pinned to 0.12.5; Better Auth must remain below 1.7. TanStack Charts is pinned to 0.18.0 and Virtual Core to 3.17.8.
+Fig and Fig DOM 2.x are required. Convex adapters are tested with Better Auth 1.7.18 on Convex 1.49.0, which Convex Better Auth 0.13 requires through `convex-helpers`. The Convex Better Auth component is pinned to 0.13; Better Auth must remain below 1.8. TanStack Charts is pinned to 0.18.0 and Virtual Core to 3.17.8.
 
 These are pre-1.0 integrations. Patch releases preserve their supported APIs; minor releases may introduce breaking changes. Consumer applications should pin an exact release when upgrading deliberately.
 

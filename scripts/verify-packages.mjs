@@ -36,10 +36,7 @@ for (const { path, manifest } of packed) {
   }
 }
 
-for (const [auth, convex] of [
-  ["1.6.30", "1.45.0"],
-  ["1.6.33", "1.46.0"],
-]) {
+for (const [auth, convex] of [["1.7.18", "1.49.0"]]) {
   const directory = mkdtempSync(resolve(tmpdir(), "fig-integrations-package-"));
   try {
     writeFileSync(
@@ -54,7 +51,7 @@ for (const [auth, convex] of [
           "@bgub/fig": "2.0.0",
           "@bgub/fig-dom": "2.0.0",
           "@bgub/fig-server": "2.0.0",
-          "@convex-dev/better-auth": "0.12.5",
+          "@convex-dev/better-auth": "0.13.0",
           "better-auth": auth,
           convex,
         },

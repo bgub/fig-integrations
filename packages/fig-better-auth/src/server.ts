@@ -31,7 +31,7 @@ export function createAuthRequest(
       try {
         return await call(token.token);
       } catch (error) {
-        // Upstream 0.12.5 still treats isAuthError=true as a retry veto.
+        // Upstream 0.12.5 through 0.13.0 still treat isAuthError=true as a retry veto.
         // Preserve that contract despite the predicate's counterintuitive name.
         if (!options.jwtCache?.enabled || token.isFresh || options.jwtCache.isAuthError(error))
           throw error;

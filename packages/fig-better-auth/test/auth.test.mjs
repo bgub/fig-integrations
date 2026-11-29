@@ -190,7 +190,7 @@ test("the auth proxy rejects routes outside its endpoint", async () => {
   );
 });
 
-test("upstream 0.12.5 retries cached JWT failures only when isAuthError is false", async (t) => {
+test("upstream 0.13 retries cached JWT failures only when isAuthError is false", async (t) => {
   const jwt = `e30.${Buffer.from(JSON.stringify({ sub: "alice", exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url")}.signature`;
   let refreshes = 0;
   t.mock.method(globalThis, "fetch", async () => {

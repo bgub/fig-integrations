@@ -68,7 +68,8 @@ for (const siteUrl of [
                 name: "Fixture",
                 emailVerified: true,
               },
-              data: {},
+              // Better Auth 1.7 keys accounts by the provider's own profile ID.
+              data: { id: 123 },
             }),
           },
         },
@@ -112,7 +113,7 @@ for (const siteUrl of [
     assert.equal(tokenRedirect, `${convexSiteUrl}/api/auth/callback/github`);
     const finishUrl = relay.headers.get("location");
     assert.equal(new URL(finishUrl).origin, siteUrl);
-    assert.equal(new URL(finishUrl).pathname, "/api/auth/oauth-proxy-callback");
+    assert.equal(new URL(finishUrl).pathname, "/api/auth/callback/github/oauth-proxy");
     assert.equal(relay.headers.get("set-cookie"), null);
     const tampered = new URL(finishUrl);
     tampered.searchParams.set("profile", "tampered");
