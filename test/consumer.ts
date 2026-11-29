@@ -1,3 +1,11 @@
+import { defineMcpBackend, toolCallArgs, type McpIdentity } from "@bgub/convex-mcp/backend";
+import mcpComponent from "@bgub/convex-mcp/convex.config";
+import type { ComponentApi } from "@bgub/convex-mcp/_generated/component.js";
+import { createMcpWebHandler } from "@bgub/convex-mcp/handler";
+import { mcpOAuthProvider, resourceLinkAdapter } from "@bgub/convex-mcp/oauth";
+import { register } from "@bgub/convex-mcp/test";
+import { defineTools } from "@bgub/convex-mcp/tools";
+import { z } from "zod";
 import { createDataStore } from "@bgub/fig";
 import { createSessionReader } from "@bgub/fig-better-auth/client";
 import { createConvexTokenFetcher } from "@bgub/fig-better-auth/convex";
@@ -31,4 +39,33 @@ void [
   Chart,
   createAppData,
   useVirtualizer,
+];
+
+const catalog = defineTools({
+  notes_list: {
+    description: "List notes",
+    input: z.object({}),
+    scopes: ["notes:read"],
+    readOnly: true,
+  },
+});
+const identity: McpIdentity = {
+  userId: "user",
+  clientId: "client",
+  grantId: "grant",
+  resource: "https://example.com/mcp",
+  scopes: ["notes:read"],
+};
+const componentType = (component: ComponentApi) => component.grants.get;
+void [
+  defineMcpBackend,
+  toolCallArgs,
+  mcpComponent,
+  createMcpWebHandler,
+  mcpOAuthProvider,
+  resourceLinkAdapter,
+  register,
+  catalog,
+  identity,
+  componentType,
 ];

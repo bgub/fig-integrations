@@ -53,6 +53,10 @@ for (const [auth, convex] of [["1.7.18", "1.49.0"]]) {
           "@bgub/fig-server": "2.0.0",
           "@convex-dev/better-auth": "0.13.0",
           "better-auth": auth,
+          "@better-auth/oauth-provider": auth,
+          "@modelcontextprotocol/server": "2.3.0",
+          "convex-test": "0.0.75",
+          zod: "^4.0.0",
           convex,
         },
       }),
@@ -63,7 +67,9 @@ for (const [auth, convex] of [["1.7.18", "1.49.0"]]) {
       encoding: "utf8",
     });
     const entries = packed.flatMap(({ manifest }) =>
-      Object.keys(manifest.exports).map((entry) => manifest.name + entry.slice(1)),
+      Object.entries(manifest.exports)
+        .filter(([, target]) => target.import || target.default)
+        .map(([entry]) => manifest.name + entry.slice(1)),
     );
     const smoke = `for (const entry of ${JSON.stringify(entries)}) await import(entry);`;
     for (const conditions of [[], ["--conditions=fig-development"]]) {

@@ -1,6 +1,6 @@
 # Releases
 
-All four packages release independently through Tegami. Add a `.tegami/<change>.md` entry naming only the packages affected by a change:
+All packages release independently through Tegami. Add a `.tegami/<change>.md` entry naming only the packages affected by a change:
 
 ```md
 ---

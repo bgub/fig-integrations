@@ -1,0 +1,118 @@
+{
+  "name": "@bgub/convex-mcp",
+  "version": "0.1.0",
+  "description": "MCP servers backed by Convex: OAuth grants, token verification, rate limits, and a web transport",
+  "keywords": [
+    "better-auth",
+    "convex",
+    "mcp",
+    "oauth",
+    "typescript"
+  ],
+  "homepage": "https://github.com/bgub/fig-integrations/tree/main/packages/convex-mcp",
+  "bugs": {
+    "url": "https://github.com/bgub/fig-integrations/issues"
+  },
+  "license": "MIT",
+  "author": "Ben Gubler",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bgub/fig-integrations.git",
+    "directory": "packages/convex-mcp"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./convex.config": {
+      "types": "./dist/component/convex.config.d.ts",
+      "default": "./dist/component/convex.config.js"
+    },
+    "./convex.config.js": {
+      "types": "./dist/component/convex.config.d.ts",
+      "default": "./dist/component/convex.config.js"
+    },
+    "./_generated/component.js": {
+      "types": "./dist/component/_generated/component.d.ts"
+    },
+    "./backend": {
+      "types": "./dist/backend.d.ts",
+      "import": "./dist/backend.js"
+    },
+    "./oauth": {
+      "types": "./dist/oauth.d.ts",
+      "import": "./dist/oauth.js"
+    },
+    "./flow": {
+      "types": "./dist/flow.d.ts",
+      "import": "./dist/flow.js"
+    },
+    "./tools": {
+      "types": "./dist/tools.d.ts",
+      "import": "./dist/tools.js"
+    },
+    "./handler": {
+      "types": "./dist/handler.d.ts",
+      "import": "./dist/handler.js"
+    },
+    "./body": {
+      "types": "./dist/body.d.ts",
+      "import": "./dist/body.js"
+    },
+    "./test": {
+      "types": "./dist/test.d.ts",
+      "import": "./dist/test.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "codegen": "CONVEX_AGENT_MODE=anonymous convex dev --once --typecheck disable",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "jose": "^6.2.15"
+  },
+  "devDependencies": {
+    "@better-auth/oauth-provider": "catalog:",
+    "@modelcontextprotocol/client": "2.3.0",
+    "@modelcontextprotocol/server": "catalog:",
+    "@types/node": "^24.19.4",
+    "better-auth": "catalog:",
+    "convex": "catalog:",
+    "convex-test": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "@better-auth/oauth-provider": ">=1.7.18 <1.8.0",
+    "@modelcontextprotocol/server": "^2.3.0",
+    "better-auth": ">=1.7.18 <1.8.0",
+    "convex": ">=1.49.0 <2",
+    "zod": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@modelcontextprotocol/server": {
+      "optional": true
+    },
+    "better-auth": {
+      "optional": true
+    },
+    "@better-auth/oauth-provider": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
