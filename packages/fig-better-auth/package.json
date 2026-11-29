@@ -1,6 +1,6 @@
 {
   "name": "@bgub/fig-better-auth",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Native Fig session and token integration for Better Auth",
   "keywords": [
     "better-auth",
