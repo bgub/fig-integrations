@@ -1,0 +1,22 @@
+core:changelogs:
+  - content: "---\npackages:\n  \"@bgub/fig-better-auth\":\n    type: minor\n  \"@bgub/fig-convex\":\n    type: minor\n---\n\n## Support Better Auth 1.7 and Convex Better Auth 0.13\n\n`@bgub/fig-better-auth` now requires `better-auth` 1.7.18 or later within 1.7\nand `@convex-dev/better-auth` 0.13, which itself needs Convex 1.49 or later.\n`@bgub/fig-convex` depends on this release, so it carries the same\nrequirements. Upgrade both packages and all three peers together.\n\nBetter Auth 1.7 moves the OAuth proxy callback to\n`/api/auth/callback/:provider/oauth-proxy`; the development proxy API is\nunchanged. Convex Better Auth 0.13 honors a forwarded origin only when it is\nlisted in `trustedOrigins`, so apps with several development origins must trust\nthem; see the `@bgub/fig-better-auth` README.\n"
+    filename: fig-better-auth-better-auth-1-7.md
+    v: 0.0.0
+core:packages:
+  - changelogIds:
+      - fig-better-auth-better-auth-1-7.md
+    id: npm:@bgub/fig-better-auth
+    updated: true
+  - id: npm:@bgub/fig-charts
+    updated: false
+  - id: npm:@bgub/fig-virtual
+    updated: false
+  - changelogIds:
+      - fig-better-auth-better-auth-1-7.md
+    id: npm:@bgub/fig-convex
+    updated: true
+npm:packages:
+  - id: npm:@bgub/fig-better-auth
+  - id: npm:@bgub/fig-charts
+  - id: npm:@bgub/fig-virtual
+  - id: npm:@bgub/fig-convex

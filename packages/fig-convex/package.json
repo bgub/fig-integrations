@@ -1,6 +1,6 @@
 {
   "name": "@bgub/fig-convex",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Native Fig queries and Suspense over Convex clients",
   "keywords": [
     "convex",
