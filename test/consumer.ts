@@ -56,7 +56,7 @@ const identity: McpIdentity = {
   resource: "https://example.com/mcp",
   scopes: ["notes:read"],
 };
-const componentType = (component: ComponentApi) => component.grants.get;
+const componentType = (component: ComponentApi) => component.grants.revokeAll;
 void [
   defineMcpBackend,
   toolCallArgs,
