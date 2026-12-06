@@ -25,7 +25,7 @@ export type McpOAuthOptions = {
   selectPage?: string;
   // Required for "all": the registered client's display name.
   clientName?: (ctx: RunCtx, clientId: string) => Promise<string>;
-  canAccess?: (user: User) => boolean;
+  canAccess?: (user: User) => boolean | Promise<boolean>;
   accessTokenExpiresIn?: number;
   refreshTokenExpiresIn?: number;
   // Remaining oauthProvider options, e.g. additional scopes or grant types.
@@ -64,8 +64,8 @@ export function mcpOAuthProvider(options: McpOAuthOptions) {
       throw new APIError("BAD_REQUEST", { message: "Invalid authorization request" });
     }
   }
-  function allowed(user: User) {
-    if (options.canAccess && !options.canAccess(user)) throw new APIError("FORBIDDEN");
+  async function allowed(user: User) {
+    if (options.canAccess && !(await options.canAccess(user))) throw new APIError("FORBIDDEN");
   }
 
   const postLogin: NonNullable<ProviderOptions["postLogin"]> =
@@ -81,7 +81,7 @@ export function mcpOAuthProvider(options: McpOAuthOptions) {
             return !grant || grant.revokedAt !== undefined;
           },
           consentReferenceId: async ({ user }) => {
-            allowed(user);
+            await allowed(user);
             const { flowKey } = await flow();
             const grant = await mutationCtx(ctx).runQuery(component.grants.forFlow, {
               userId: user.id,
@@ -96,7 +96,7 @@ export function mcpOAuthProvider(options: McpOAuthOptions) {
           page: options.consentPage,
           shouldRedirect: () => false,
           consentReferenceId: async ({ user, scopes }) => {
-            allowed(user);
+            await allowed(user);
             const run = mutationCtx(ctx);
             const current = await flow();
             try {
@@ -142,7 +142,7 @@ export function mcpOAuthProvider(options: McpOAuthOptions) {
         (resources !== undefined && (resources.length !== 1 || resources[0] !== resourceUrl))
       )
         throw new APIError("FORBIDDEN");
-      allowed(user);
+      await allowed(user);
       const grant = await mutationCtx(ctx).runMutation(component.grants.activate, {
         grantId: referenceId,
         userId: user.id,
