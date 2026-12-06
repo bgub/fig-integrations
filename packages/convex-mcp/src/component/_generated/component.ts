@@ -81,6 +81,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           clientId: string;
           clientName: string;
           flowKey: string;
+          maxActive?: number;
           resource: string;
           scopes: Array<string>;
           userId: string;
@@ -124,27 +125,6 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         },
         Name
       >;
-      get: FunctionReference<
-        "query",
-        "internal",
-        { grantId: string },
-        null | {
-          _creationTime: number;
-          _id: string;
-          activatedAt?: number;
-          clientId: string;
-          clientName: string;
-          createdAt: number;
-          flowKey: string;
-          rateCount: number;
-          rateMinute: number;
-          resource: string;
-          revokedAt?: number;
-          scopes: Array<string>;
-          userId: string;
-        },
-        Name
-      >;
       list: FunctionReference<
         "query",
         "internal",
@@ -165,6 +145,13 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "internal",
         { grantId: string; userId: string },
         boolean,
+        Name
+      >;
+      revokeAll: FunctionReference<
+        "mutation",
+        "internal",
+        { userId: string },
+        number,
         Name
       >;
     };

@@ -1,6 +1,6 @@
 import { ConvexError, v } from "convex/values";
 
-import { mutation, query, type QueryCtx } from "./_generated/server.ts";
+import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server.ts";
 import { grantFields } from "./schema.ts";
 
 // Unactivated grants must be used within this window.
@@ -23,6 +23,14 @@ const start = {
   resource: v.string(),
   scopes: v.array(v.string()),
 };
+type GrantInput = {
+  userId: string;
+  clientId: string;
+  clientName: string;
+  flowKey: string;
+  resource: string;
+  scopes: string[];
+};
 
 function forFlowQuery(ctx: QueryCtx, userId: string, flowKey: string) {
   return ctx.db
@@ -31,19 +39,30 @@ function forFlowQuery(ctx: QueryCtx, userId: string, flowKey: string) {
     .unique();
 }
 
+async function insertGrant(ctx: MutationCtx, input: GrantInput, maxActive?: number) {
+  if (maxActive !== undefined) {
+    const active = (
+      await ctx.db
+        .query("grants")
+        .withIndex("by_user", (q) => q.eq("userId", input.userId))
+        .collect()
+    ).filter((grant) => grant.revokedAt === undefined && grant.activatedAt !== undefined);
+    if (active.length >= maxActive)
+      throw new ConvexError("Disconnect an existing app before adding another");
+  }
+  return ctx.db.insert("grants", {
+    ...input,
+    scopes: [...new Set(input.scopes)],
+    createdAt: Date.now(),
+    rateMinute: 0,
+    rateCount: 0,
+  });
+}
+
 export const forFlow = query({
   args: { userId: v.string(), flowKey: v.string() },
   returns: v.union(v.null(), grant),
   handler: (ctx, { userId, flowKey }) => forFlowQuery(ctx, userId, flowKey),
-});
-
-export const get = query({
-  args: { grantId: v.string() },
-  returns: v.union(v.null(), grant),
-  handler: async (ctx, { grantId }) => {
-    const id = ctx.db.normalizeId("grants", grantId);
-    return id ? ctx.db.get(id) : null;
-  },
 });
 
 // A user chose permissions for one authorization attempt before consent.
@@ -54,41 +73,21 @@ export const create = mutation({
     if (!input.scopes.length) throw new ConvexError("Choose a requested permission");
     if (await forFlowQuery(ctx, input.userId, input.flowKey))
       throw new ConvexError("This authorization was already configured");
-    const active = (
-      await ctx.db
-        .query("grants")
-        .withIndex("by_user", (q) => q.eq("userId", input.userId))
-        .collect()
-    ).filter((grant) => grant.revokedAt === undefined && grant.activatedAt !== undefined);
-    if (active.length >= maxActive)
-      throw new ConvexError("Disconnect an existing app before adding another");
-    return ctx.db.insert("grants", {
-      ...input,
-      scopes: [...new Set(input.scopes)],
-      createdAt: Date.now(),
-      rateMinute: 0,
-      rateCount: 0,
-    });
+    return insertGrant(ctx, input, maxActive);
   },
 });
 
 // Consent without a permission picker: grant every requested scope.
 export const begin = mutation({
-  args: start,
+  args: { ...start, maxActive: v.optional(v.number()) },
   returns: v.string(),
-  handler: async (ctx, input) => {
+  handler: async (ctx, { maxActive, ...input }) => {
     const existing = await forFlowQuery(ctx, input.userId, input.flowKey);
     if (existing) {
       if (existing.revokedAt !== undefined) throw new ConvexError("Connection revoked");
       return existing._id;
     }
-    return ctx.db.insert("grants", {
-      ...input,
-      scopes: [...new Set(input.scopes)],
-      createdAt: Date.now(),
-      rateMinute: 0,
-      rateCount: 0,
-    });
+    return insertGrant(ctx, input, maxActive);
   },
 });
 
@@ -149,5 +148,25 @@ export const revoke = mutation({
     if (!grant || grant.userId !== userId) return false;
     if (grant.revokedAt === undefined) await ctx.db.patch(grant._id, { revokedAt: Date.now() });
     return true;
+  },
+});
+
+export const revokeAll = mutation({
+  args: { userId: v.string() },
+  returns: v.number(),
+  handler: async (ctx, { userId }) => {
+    const grants = await ctx.db
+      .query("grants")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .collect();
+    const now = Date.now();
+    let revoked = 0;
+    for (const grant of grants) {
+      if (grant.revokedAt === undefined) {
+        await ctx.db.patch(grant._id, { revokedAt: now });
+        revoked++;
+      }
+    }
+    return revoked;
   },
 });

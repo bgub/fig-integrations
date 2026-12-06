@@ -44,9 +44,6 @@ const messages: Record<number, string> = {
   429: "Too many requests. Try again in a minute.",
 };
 
-function text(value: string, isError = false): ToolResult {
-  return { content: [{ type: "text", text: value }], ...(isError && { isError }) };
-}
 export function jsonResult(value: unknown): ToolResult {
   return {
     content: [{ type: "text", text: JSON.stringify(value) }],
@@ -55,8 +52,8 @@ export function jsonResult(value: unknown): ToolResult {
       : {}),
   };
 }
-export function errorResult(message: string) {
-  return text(message, true);
+export function errorResult(message: string): ToolResult {
+  return { content: [{ type: "text", text: message }], isError: true };
 }
 
 // Turn an RPC response into tool output with a message the model can act on.

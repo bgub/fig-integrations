@@ -34,6 +34,7 @@ export type McpOAuthOptions = {
   // Required for "all": the registered client's display name.
   clientName?: (ctx: RunCtx, clientId: string) => Promise<string>;
   canAccess?: (user: User) => boolean | Promise<boolean>;
+  maxActiveGrants?: number;
   accessTokenExpiresIn?: number;
   refreshTokenExpiresIn?: number;
   // Remaining oauthProvider options, e.g. additional scopes or grant types.
@@ -127,6 +128,7 @@ export function mcpOAuthProvider(options: McpOAuthOptions) {
                 flowKey: current.flowKey,
                 resource: current.resource,
                 scopes: scopes.filter((scope) => options.scopes.includes(scope)),
+                maxActive: options.maxActiveGrants ?? 20,
               });
             } catch {
               throw new APIError("FORBIDDEN", { message: "Connection revoked" });

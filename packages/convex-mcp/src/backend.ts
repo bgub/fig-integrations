@@ -41,8 +41,6 @@ export type RunMutationCtx = RunQueryCtx & {
     args: FunctionArgs<Mutation>,
   ): Promise<FunctionReturnType<Mutation>>;
 };
-type QueryCtx = RunQueryCtx;
-type MutationCtx = RunMutationCtx;
 
 const failure = z.object({
   code: z.string(),
@@ -68,7 +66,7 @@ export type McpBackendOptions<Ctx extends RunMutationCtx = RunMutationCtx> = {
   read?: FunctionReference<"query", "internal", ToolCall>;
   execute: FunctionReference<"mutation", "internal", ToolCall>;
   // App policy checked on every request, e.g. the account is still allowed.
-  validClient?: (ctx: QueryCtx, identity: McpIdentity) => Promise<boolean>;
+  validClient?: (ctx: RunQueryCtx, identity: McpIdentity) => Promise<boolean>;
   // Permissions a user may grant. Omit when the app grants every tool.
   scopes?: readonly string[];
   limits?: { requestsPerMinute?: number; toolsPerMinute?: number; activeGrants?: number };
@@ -183,7 +181,7 @@ export function defineMcpBackend<Ctx extends RunMutationCtx = RunMutationCtx>(
   }
 
   // Scopes this request may use; throws 401 when the grant is no longer live.
-  async function authorize(ctx: QueryCtx, identity: McpIdentity) {
+  async function authorize(ctx: RunQueryCtx, identity: McpIdentity) {
     const grant = await ctx.runQuery(component.access.check, grantKey(identity));
     if (!grant) fail("unauthorized", "Connection revoked or invalid", 401);
     if (options.validClient && !(await options.validClient(ctx, identity)))
@@ -205,7 +203,7 @@ export function defineMcpBackend<Ctx extends RunMutationCtx = RunMutationCtx>(
   }
 
   // Count one tool call against the grant's per-minute budget.
-  async function admitTool(ctx: MutationCtx, identity: McpIdentity) {
+  async function admitTool(ctx: RunMutationCtx, identity: McpIdentity) {
     const admitted = await ctx.runMutation(component.access.admitTool, {
       ...grantKey(identity),
       limit: limits.toolsPerMinute,
@@ -249,7 +247,7 @@ export function defineMcpBackend<Ctx extends RunMutationCtx = RunMutationCtx>(
 
   // Helpers for an app's consent screen, which owns authentication.
   const grants = {
-    async prepare(ctx: QueryCtx, userId: string, oauthQuery: string) {
+    async prepare(ctx: RunQueryCtx, userId: string, oauthQuery: string) {
       const flow = authorizationFlow(oauthQuery, options.resourceUrl());
       const grant = await ctx.runQuery(component.grants.forFlow, { userId, flowKey: flow.flowKey });
       return {
@@ -259,7 +257,7 @@ export function defineMcpBackend<Ctx extends RunMutationCtx = RunMutationCtx>(
       };
     },
     async select(
-      ctx: MutationCtx,
+      ctx: RunMutationCtx,
       input: { userId: string; oauthQuery: string; clientName: string; scopes: string[] },
     ) {
       const flow = authorizationFlow(input.oauthQuery, options.resourceUrl());
@@ -276,15 +274,18 @@ export function defineMcpBackend<Ctx extends RunMutationCtx = RunMutationCtx>(
         maxActive: limits.activeGrants,
       });
     },
-    async list(ctx: QueryCtx, userId: string) {
+    async list(ctx: RunQueryCtx, userId: string) {
       return {
         resourceUrl: options.resourceUrl(),
         connections: await ctx.runQuery(component.grants.list, { userId }),
       };
     },
-    async revoke(ctx: MutationCtx, userId: string, grantId: string) {
+    async revoke(ctx: RunMutationCtx, userId: string, grantId: string) {
       if (!(await ctx.runMutation(component.grants.revoke, { userId, grantId })))
         throw new ConvexError("Connection not found");
+    },
+    async revokeAll(ctx: RunMutationCtx, userId: string) {
+      return ctx.runMutation(component.grants.revokeAll, { userId });
     },
   };
 
