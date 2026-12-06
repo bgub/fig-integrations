@@ -8,6 +8,12 @@ type ProviderOptions = Parameters<typeof oauthProvider>[0];
 type User = { id: string; email: string; emailVerified: boolean } & Record<string, unknown>;
 type RunCtx = RunMutationCtx;
 
+export type McpOAuthResource = {
+  url: () => string;
+  name: string;
+  scopes: readonly string[];
+};
+
 export type McpOAuthOptions = {
   // The Convex ctx given to createAuth. Static schema generation passes none.
   ctx: object;
@@ -16,6 +22,8 @@ export type McpOAuthOptions = {
   resourceName: string;
   // Permissions MCP clients may request; `offline_access` is added.
   scopes: readonly string[];
+  // Additional OAuth resources served by the same issuer (e.g. a browser extension API).
+  extraResources?: readonly McpOAuthResource[];
   // "choose": users pick permissions on `selectPage` before consent.
   // "all": consent grants every requested permission.
   permissions: "choose" | "all";
@@ -50,6 +58,14 @@ function mutationCtx(ctx: RunCtx | undefined) {
 export function mcpOAuthProvider(options: McpOAuthOptions) {
   const ctx = runCtx(options.ctx);
   const resourceUrl = ctx ? options.resourceUrl() : undefined;
+  const extraResources = ctx
+    ? (options.extraResources ?? []).map((resource) => ({
+        url: resource.url(),
+        name: resource.name,
+        scopes: [...resource.scopes],
+      }))
+    : [];
+  const allResources = resourceUrl ? new Set([resourceUrl, ...extraResources.map((r) => r.url)]) : new Set<string>();
   const { component } = options;
   if (options.permissions === "choose" && !options.selectPage)
     throw new Error('mcpOAuthProvider: "choose" permissions require selectPage');
@@ -58,8 +74,12 @@ export function mcpOAuthProvider(options: McpOAuthOptions) {
 
   async function flow() {
     const state = await getOAuthProviderState();
+    const query = state?.query ?? "";
+    const requested = new URLSearchParams(query).get("resource");
+    const expected =
+      requested && allResources.has(requested) ? requested : (resourceUrl ?? "");
     try {
-      return authorizationFlow(state?.query ?? "", resourceUrl ?? "");
+      return authorizationFlow(query, expected);
     } catch {
       throw new APIError("BAD_REQUEST", { message: "Invalid authorization request" });
     }
@@ -117,9 +137,30 @@ export function mcpOAuthProvider(options: McpOAuthOptions) {
   const plugin = oauthProvider({
     loginPage: options.loginPage,
     consentPage: options.consentPage,
-    scopes: [...options.scopes, "offline_access"],
+    scopes: [
+      ...new Set([
+        ...options.scopes,
+        ...extraResources.flatMap((resource) => resource.scopes),
+        "offline_access",
+      ]),
+    ],
     resources: resourceUrl
-      ? [{ identifier: resourceUrl, name: options.resourceName, signingAlgorithm: "RS256" }]
+      ? [
+          {
+            identifier: resourceUrl,
+            name: options.resourceName,
+            signingAlgorithm: "RS256",
+            ...(extraResources.length
+              ? { allowedScopes: [...options.scopes, "offline_access"] }
+              : {}),
+          },
+          ...extraResources.map((resource) => ({
+            identifier: resource.url,
+            name: resource.name,
+            signingAlgorithm: "RS256" as const,
+            allowedScopes: resource.scopes,
+          })),
+        ]
       : [],
     grantTypes: ["authorization_code", "refresh_token"],
     allowPublicClientPrelogin: true,
@@ -135,18 +176,14 @@ export function mcpOAuthProvider(options: McpOAuthOptions) {
     refreshTokenExpiresIn: options.refreshTokenExpiresIn ?? 60 * 60 * 24 * 90,
     postLogin,
     customAccessTokenClaims: async ({ user, referenceId, resources }) => {
-      if (
-        !user ||
-        !referenceId ||
-        !resourceUrl ||
-        (resources !== undefined && (resources.length !== 1 || resources[0] !== resourceUrl))
-      )
+      const resource = resources === undefined ? resourceUrl : resources.length === 1 ? resources[0] : undefined;
+      if (!user || !referenceId || !resource || !allResources.has(resource))
         throw new APIError("FORBIDDEN");
       await allowed(user);
       const grant = await mutationCtx(ctx).runMutation(component.grants.activate, {
         grantId: referenceId,
         userId: user.id,
-        resource: resourceUrl,
+        resource,
       });
       if (!grant) throw new APIError("FORBIDDEN", { message: "Connection revoked or expired" });
       return { mcp_grant: grant._id };
